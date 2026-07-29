@@ -1,0 +1,97 @@
+name: Test Policies
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "policies/**/*.rego"
+      - ".github/workflows/test-policies.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "policies/**/*.rego"
+      - ".github/workflows/test-policies.yml"
+
+jobs:
+  unit-tests:
+    name: OPA Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup OPA
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.4.2
+
+      - name: Run OPA tests
+        run: opa test policies/ -v
+
+  conftest-valid:
+    name: Conftest — Valid Fixtures Must Pass
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup OPA
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.4.2
+
+      - name: Install conftest
+        run: |
+          curl -L https://github.com/open-policy-agent/conftest/releases/download/v0.57.0/conftest_0.57.0_Linux_x86_64.tar.gz -o conftest.tar.gz
+          tar -xzf conftest.tar.gz
+          sudo mv conftest /usr/local/bin/
+
+      - name: Test valid fixtures
+        run: |
+          for f in tests/fixtures/valid/*.yaml; do
+            echo "Testing valid fixture: $f"
+            conftest test "$f" --all-namespaces --policy policies/
+          done
+
+  conftest-invalid:
+    name: Conftest — Invalid Fixtures Must Fail
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup OPA
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.4.2
+
+      - name: Install conftest
+        run: |
+          curl -L https://github.com/open-policy-agent/conftest/releases/download/v0.57.0/conftest_0.57.0_Linux_x86_64.tar.gz -o conftest.tar.gz
+          tar -xzf conftest.tar.gz
+          sudo mv conftest /usr/local/bin/
+
+      - name: Test invalid fixtures must fail
+        run: |
+          FAIL=0
+          for f in tests/fixtures/invalid/*.yaml; do
+            echo "Testing invalid fixture (expect violations): $f"
+            if conftest test "$f" --all-namespaces --policy policies/; then
+              echo "ERROR: $f should have produced violations but passed"
+              FAIL=1
+            else
+              echo "OK: $f correctly produced violations"
+            fi
+          done
+          exit $FAIL
+
+  lint:
+    name: Regal Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Regal
+        uses: StyraInc/setup-regal@v1
+        with:
+          version: latest
+
+      - name: Run Regal lint
+        run: regal lint --format table policies/

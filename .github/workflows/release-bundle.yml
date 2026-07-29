@@ -1,0 +1,61 @@
+name: Release Bundle
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  release:
+    name: Build and Push OCI Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup OPA
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.4.2
+
+      - name: Setup Regal
+        uses: StyraInc/setup-regal@v1
+        with:
+          version: latest
+
+      - name: Lint policies
+        run: regal lint --format table policies/
+
+      - name: Build OPA bundle
+        run: opa build -b policies/ -o bundle.tar.gz
+
+      - name: Setup cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup oras
+        uses: oras-project/setup-oras@v1
+
+      - name: Push OCI bundle
+        run: |
+          IMAGE_NAME=$(echo "ghcr.io/${{ github.repository_owner }}/security-policies" | tr '[:upper:]' '[:lower:]')
+          TAG="${GITHUB_REF_NAME#v}"
+          oras push "${IMAGE_NAME}:${TAG}" "bundle.tar.gz:application/vnd.openpolicyagent.bundles.layer.v1.tar+gzip"
+          oras push "${IMAGE_NAME}:latest" "bundle.tar.gz:application/vnd.openpolicyagent.bundles.layer.v1.tar+gzip"
+
+      - name: Sign OCI bundle
+        run: |
+          IMAGE_NAME=$(echo "ghcr.io/${{ github.repository_owner }}/security-policies" | tr '[:upper:]' '[:lower:]')
+          TAG="${GITHUB_REF_NAME#v}"
+          cosign sign --yes "${IMAGE_NAME}:${TAG}"
+          cosign sign --yes "${IMAGE_NAME}:latest"
