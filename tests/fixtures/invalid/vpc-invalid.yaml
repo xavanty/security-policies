@@ -1,0 +1,53 @@
+apiVersion: ec2.aws.crossplane.io/v1beta1
+kind: VPC
+metadata:
+  name: bad-vpc
+  labels:
+    owner: team-infra
+    cost-center: cc-network
+spec:
+  forProvider:
+    region: us-east-1
+    cidrBlock: 10.0.0.0/16
+    enableDnsSupport: false
+    enableDnsHostnames: false
+---
+apiVersion: ec2.aws.crossplane.io/v1beta1
+kind: Subnet
+metadata:
+  name: bad-public-subnet
+  labels:
+    owner: team-infra
+    cost-center: cc-network
+spec:
+  forProvider:
+    region: us-east-1
+    cidrBlock: 10.0.1.0/24
+    vpcIdRef:
+      name: bad-vpc
+    mapPublicIpOnLaunch: true
+---
+apiVersion: ec2.aws.crossplane.io/v1beta1
+kind: SecurityGroup
+metadata:
+  name: bad-open-sg
+  labels:
+    owner: team-infra
+    cost-center: cc-network
+spec:
+  forProvider:
+    region: us-east-1
+    vpcIdRef:
+      name: bad-vpc
+    groupName: bad-open-sg
+    ingress:
+      - fromPort: 22
+        toPort: 22
+        ipProtocol: tcp
+        cidrBlocks:
+          - "0.0.0.0/0"
+      - fromPort: 3389
+        toPort: 3389
+        ipProtocol: tcp
+        cidrBlocks:
+          - "0.0.0.0/0"

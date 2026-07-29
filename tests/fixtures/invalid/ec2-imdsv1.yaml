@@ -1,0 +1,18 @@
+apiVersion: ec2.aws.crossplane.io/v1beta1
+kind: Instance
+metadata:
+  name: legacy-app-server
+  labels:
+    owner: team-backend
+    cost-center: cc-compute
+spec:
+  forProvider:
+    region: us-east-1
+    instanceType: m5.large
+    imageId: ami-0abcdef1234567890
+    monitoring: false
+    blockDeviceMappings:
+      - deviceName: /dev/xvda
+        ebs:
+          encrypted: false
+          volumeSize: 50

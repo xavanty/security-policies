@@ -1,0 +1,25 @@
+apiVersion: rds.aws.crossplane.io/v1alpha1
+kind: RDSInstance
+metadata:
+  name: unencrypted-dev-db
+  labels:
+    owner: team-backend
+    cost-center: cc-data
+spec:
+  forProvider:
+    region: us-east-1
+    dbInstanceClass: db.t3.small
+    engine: postgres
+    engineVersion: "12"
+    masterUsername: admin
+    masterPasswordSecretRef:
+      name: db-password
+      namespace: default
+      key: password
+    allocatedStorage: 20
+    storageEncrypted: false
+    publiclyAccessible: true
+    deletionProtection: false
+    backupRetentionPeriod: 1
+    dbSubnetGroupNameRef:
+      name: private-subnet-group

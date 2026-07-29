@@ -1,0 +1,56 @@
+apiVersion: ec2.aws.crossplane.io/v1beta1
+kind: VPC
+metadata:
+  name: my-production-vpc
+  labels:
+    owner: team-infra
+    cost-center: cc-network
+spec:
+  forProvider:
+    region: us-east-1
+    cidrBlock: 10.0.0.0/16
+    enableDnsSupport: true
+    enableDnsHostnames: true
+    tags:
+      - key: Name
+        value: production-vpc
+---
+apiVersion: ec2.aws.crossplane.io/v1beta1
+kind: Subnet
+metadata:
+  name: my-private-subnet
+  labels:
+    owner: team-infra
+    cost-center: cc-network
+spec:
+  forProvider:
+    region: us-east-1
+    cidrBlock: 10.0.1.0/24
+    vpcIdRef:
+      name: my-production-vpc
+    mapPublicIpOnLaunch: false
+---
+apiVersion: ec2.aws.crossplane.io/v1beta1
+kind: SecurityGroup
+metadata:
+  name: my-app-sg
+  labels:
+    owner: team-infra
+    cost-center: cc-network
+spec:
+  forProvider:
+    region: us-east-1
+    vpcIdRef:
+      name: my-production-vpc
+    groupName: my-app-sg
+    ingress:
+      - fromPort: 443
+        toPort: 443
+        ipProtocol: tcp
+        cidrBlocks:
+          - "10.0.0.0/8"
+      - fromPort: 22
+        toPort: 22
+        ipProtocol: tcp
+        cidrBlocks:
+          - "10.0.0.0/8"

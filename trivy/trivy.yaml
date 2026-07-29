@@ -1,0 +1,21 @@
+severity:
+  - HIGH
+  - CRITICAL
+
+scanners:
+  - misconfig
+  - secret
+  - vuln
+
+exit-code: 1
+
+ignorefile: .trivyignore
+
+timeout: 10m
+
+cache:
+  dir: /tmp/trivy-cache
+
+misconfig:
+  policy:
+    - policies/

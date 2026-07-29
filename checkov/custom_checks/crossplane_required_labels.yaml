@@ -1,0 +1,20 @@
+---
+metadata:
+  id: "CKV2_ORG_001"
+  name: "Crossplane resource must have owner and cost-center labels"
+  category: "GENERAL_SECURITY"
+  scope:
+    supported:
+      - "*"
+definition:
+  and:
+    - cond_type: "attribute"
+      resource_types:
+        - "*"
+      attribute: "metadata.labels.owner"
+      operator: "exists"
+    - cond_type: "attribute"
+      resource_types:
+        - "*"
+      attribute: "metadata.labels.cost-center"
+      operator: "exists"

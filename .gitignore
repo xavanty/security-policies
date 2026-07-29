@@ -1,0 +1,8 @@
+bundle.tar.gz
+*.bundle
+.regal
+opa
+.DS_Store
+*.tmp
+.idea/
+.vscode/

@@ -1,0 +1,22 @@
+apiVersion: s3.aws.crossplane.io/v1beta1
+kind: Bucket
+metadata:
+  name: my-secure-bucket
+  labels:
+    owner: team-data
+    cost-center: cc-storage
+spec:
+  forProvider:
+    region: us-east-1
+    versioning: true
+    acl: private
+    serverSideEncryptionConfiguration:
+      rules:
+        - applyServerSideEncryptionByDefault:
+            sseAlgorithm: aws:kms
+            kmsMasterKeyID: arn:aws:kms:us-east-1:123456789012:key/abcd-1234
+    publicAccessBlockConfiguration:
+      blockPublicPolicy: true
+      blockPublicAcls: true
+      ignorePublicAcls: true
+      restrictPublicBuckets: true

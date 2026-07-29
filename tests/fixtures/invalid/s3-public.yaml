@@ -1,0 +1,17 @@
+apiVersion: s3.aws.crossplane.io/v1beta1
+kind: Bucket
+metadata:
+  name: my-public-bucket
+  labels:
+    owner: team-data
+    cost-center: cc-storage
+spec:
+  forProvider:
+    region: us-east-1
+    versioning: false
+    acl: public-read
+    publicAccessBlockConfiguration:
+      blockPublicPolicy: false
+      blockPublicAcls: false
+      ignorePublicAcls: false
+      restrictPublicBuckets: false

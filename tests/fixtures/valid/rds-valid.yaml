@@ -1,0 +1,28 @@
+apiVersion: rds.aws.crossplane.io/v1alpha1
+kind: RDSInstance
+metadata:
+  name: my-production-db
+  labels:
+    owner: team-backend
+    cost-center: cc-data
+    env: prod
+spec:
+  forProvider:
+    region: us-east-1
+    dbInstanceClass: db.t3.medium
+    engine: postgres
+    engineVersion: "15"
+    masterUsername: admin
+    masterPasswordSecretRef:
+      name: db-password
+      namespace: default
+      key: password
+    allocatedStorage: 100
+    storageEncrypted: true
+    publiclyAccessible: false
+    deletionProtection: true
+    backupRetentionPeriod: 14
+    dbSubnetGroupNameRef:
+      name: private-subnet-group
+    vpcSecurityGroupRefs:
+      - name: db-security-group
